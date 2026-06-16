@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normandy Football — Wing Night Tracker 2026</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --or:#E8590C;--or-light:#FFF0E8;--or-mid:#ffd0b0;--or-dark:#B8420A;
+  --bk:#111;--bk2:#1e1e1e;--bk3:#2d2d2d;
+  --bg:#f4f4f2;--surface:#fff;--surface2:#f8f8f6;
+  --text:#1a1a1a;--text2:#666;--text3:#999;
+  --border:#e0e0e0;--border2:#d0d0d0;
+  --green:#0F6E56;--green-light:#EAF3DE;--green-dark:#27500A;
+  --red:#791F1F;--red-light:#FCEBEB;
+  --r12:12px;--r8:8px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app-wrap{max-width:860px;margin:0 auto;padding:16px}
+.nf-header{background:var(--bk);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.nf-logo{width:54px;height:54px;border-radius:10px;background:var(--bk3);border:2px dashed #444;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-shrink:0}
+.nf-logo img{width:100%;height:100%;object-fit:contain}
+.nf-title{color:#fff;font-size:20px;font-weight:600;line-height:1.2}
+.nf-sub{color:#888;font-size:12px;margin-top:2px}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.save-pill{display:flex;align-items:center;gap:5px;font-size:11px;color:#888;background:#1e1e1e;padding:4px 10px;border-radius:20px}
+.save-dot{width:7px;height:7px;border-radius:50%;background:#555;transition:background .4s}
+.save-dot.ok{background:#22c55e}.save-dot.busy{background:#f59e0b}
+.nf-tabs{display:flex;gap:0;border-radius:var(--r12);overflow:hidden;border:1px solid var(--border);margin-bottom:16px;background:var(--surface2)}
+.nf-tab{flex:1;padding:10px 6px;font-size:11px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);font-family:inherit;text-align:center;border-right:1px solid var(--border);transition:background .12s,color .12s}
+.nf-tab:last-child{border-right:none}
+.nf-tab.active{background:var(--or);color:#fff}
+.nf-tab:hover:not(.active){background:var(--or-light);color:var(--or-dark)}
+.section{display:none}.section.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border-radius:var(--r12);border:1px solid var(--border);padding:13px 15px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--or)}
+.kpi-label{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.kpi-val{font-size:26px;font-weight:600;color:var(--text)}
+.kpi-val.money{color:var(--green)}
+.don-status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.don-status-card{background:var(--surface);border-radius:var(--r12);border:2px solid var(--border);padding:14px;text-align:center;transition:border-color .15s,background .15s;cursor:default}
+.don-status-card:hover{border-color:var(--or);background:var(--or-light)}
+.don-status-card .icon{font-size:26px;margin-bottom:5px}
+.don-status-card .count{font-size:28px;font-weight:600;color:var(--or)}
+.don-status-card .lbl{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-top:3px}
+.nf-card{background:var(--surface);border-radius:var(--r12);border:1px solid var(--border);padding:15px 17px;margin-bottom:12px}
+.nf-card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nf-card-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:7px}
+.nf-card-title i{font-size:15px;color:var(--or)}
+.person-card{background:var(--surface);border-radius:var(--r12);border:1px solid var(--border);margin-bottom:10px;overflow:hidden}
+.pc-head{background:var(--surface);border-bottom:1px solid var(--border);border-left:4px solid var(--or);padding:10px 13px;display:flex;align-items:flex-start;justify-content:space-between}
+.pc-name{font-weight:600;font-size:14px;color:var(--text)}
+.pc-meta{font-size:11px;color:var(--text2);margin-top:2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pc-body{padding:12px 14px}
+.pc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.pf-lbl{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.pf-val{font-size:13px;font-weight:500}
+.pf-val.money{color:var(--green);font-size:17px}
+.seller-card{background:var(--surface);border-radius:var(--r12);border:1px solid var(--border);margin-bottom:11px;overflow:hidden}
+.sc-body{padding:12px 14px}
+.pills{display:flex;flex-wrap:wrap;gap:3px}
+.pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:2px 8px;font-size:10px;font-weight:500}
+.pill.matched{background:#EAF3DE;border-color:#9FE1CB;color:#27500A}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.badge.adult{background:#E6F1FB;color:#0C447C}
+.badge.teen{background:#EEEDFE;color:#3C3489}
+.badge.youth{background:#EAF3DE;color:#27500A}
+.badge.player{background:var(--or-light);color:var(--or-dark)}
+.badge.cheer{background:#FBEAF0;color:#72243E}
+.badge.trainer{background:#E1F5EE;color:#085041}
+.badge.cu{background:#E6F1FB;color:#0C447C;font-size:9px}
+.sdiv{font-size:10px;font-weight:600;color:var(--or);text-transform:uppercase;letter-spacing:.06em;margin:11px 0 7px;padding-bottom:4px;border-bottom:1px solid var(--or-light)}
+.add-form{background:var(--surface2);border:1px dashed var(--border2);border-radius:var(--r12);padding:13px 15px;margin-bottom:13px;display:none}
+.add-form.open{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:11px;color:var(--text2);font-weight:500}
+.hint{font-size:10px;color:var(--text3);margin-top:2px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--r8);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 2px rgba(232,89,12,.12)}
+textarea{resize:vertical;min-height:48px}
+.prev-box{font-size:11px;color:var(--text2);margin-top:3px;min-height:14px}
+.btn{padding:7px 14px;border-radius:var(--r8);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;font-family:inherit;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:background .12s}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--or);color:#fff;border-color:var(--or)}
+.btn.primary:hover{background:var(--or-dark)}
+.btn.dark{background:var(--bk);color:#fff;border-color:var(--bk)}
+.btn.dark:hover{background:var(--bk2)}
+.btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.green:hover{background:#085041}
+.btn.danger{color:var(--red);border-color:#F09595}
+.btn.danger:hover{background:var(--red-light)}
+.btn.or-out{color:var(--or);border-color:var(--or);background:transparent}
+.btn.or-out:hover{background:var(--or-light)}
+.btn.sm{padding:5px 11px;font-size:11px}
+.btn.xs{padding:3px 9px;font-size:10px}
+.btn-row{display:flex;gap:8px;margin-top:11px;justify-content:flex-end}
+.act{display:flex;gap:5px;flex-shrink:0}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-hd-title{font-size:15px;font-weight:600}
+.search-row{display:flex;gap:8px;margin-bottom:11px;align-items:center}
+.search-row input{flex:1}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3)}
+.empty-state i{font-size:38px;display:block;margin-bottom:10px;color:var(--border2)}
+.empty-state p{font-size:13px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--surface);border-radius:16px;border:1px solid var(--border2);padding:22px;width:500px;max-width:100%;max-height:90vh;overflow-y:auto}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-hd-title{font-size:16px;font-weight:600}
+/* DONATIONS TAB */
+.don-cat-block{margin-bottom:14px;border-radius:var(--r12);overflow:hidden;border:1px solid var(--or-mid)}
+.don-cat-hd{background:var(--or-light);border-bottom:1px solid var(--or-mid);padding:9px 13px;display:flex;align-items:center;justify-content:space-between}
+.don-cat-hd-left{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--or-dark)}
+.don-cat-val{color:var(--green);font-weight:600;font-size:13px}
+.don-item-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid var(--border);background:var(--surface);font-size:12px}
+.don-item-row:last-child{border-bottom:none}
+.don-item-row:hover{background:var(--surface2)}
+.don-item-desc{flex:1;font-weight:500}
+.don-item-donor{font-size:11px;color:var(--text2);min-width:110px}
+.don-item-time{font-size:10px;color:var(--text3);min-width:58px;text-align:right}
+.don-item-val{font-weight:600;color:var(--green);min-width:52px;text-align:right}
+.don-cat-empty{padding:11px 13px;font-size:12px;color:var(--text3);background:var(--surface)}
+.don-sum-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.don-sum-card{background:var(--surface);border-radius:var(--r8);border:1px solid var(--border);padding:10px 12px;border-left:3px solid var(--or)}
+.don-sum-card .lbl{font-size:10px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.don-sum-card .val{font-size:18px;font-weight:600}
+.notes-box{background:var(--surface2);border-radius:var(--r8);padding:6px 10px;font-size:12px;color:var(--text2);margin-bottom:9px;border-left:3px solid var(--or)}
+.nf-table{width:100%;border-collapse:collapse;font-size:12px}
+.nf-table th{text-align:left;font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;padding:6px 9px;border-bottom:2px solid var(--or)}
+.nf-table td{padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:middle}
+.nf-table tr:last-child td{border-bottom:none}
+.nf-table tr:hover td{background:var(--surface2)}
+.report-btn{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r12);cursor:pointer;width:100%;text-align:left;margin-bottom:10px;transition:border-color .15s,background .15s;font-family:inherit}
+.report-btn:hover{border-color:var(--or);background:var(--or-light)}
+.report-btn .ricon{width:36px;height:36px;background:var(--or-light);border-radius:var(--r8);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.report-btn .ricon i{font-size:19px;color:var(--or)}
+.report-btn .rtitle{font-size:13px;font-weight:600;color:var(--text)}
+.report-btn .rsub{font-size:11px;color:var(--text2);margin-top:2px}
+.report-btn .rarrow{margin-left:auto;color:var(--text3);font-size:18px}
+.backup-status{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r8);font-size:12px;color:var(--text2);margin-bottom:12px}
+.warning-box{background:#FAEEDA;border:1px solid #FAC775;border-radius:var(--r8);padding:10px 12px;font-size:12px;color:#633806;margin-bottom:12px}
+/* Don icons inline */
+.don-icons{display:flex;gap:5px;align-items:center}
+.don-icon-sm{position:relative;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:6px;border:1.5px solid var(--or);background:var(--or-light);font-size:15px}
+.don-icon-badge{position:absolute;top:-5px;right:-5px;background:var(--or);color:#fff;font-size:8px;font-weight:700;border-radius:20px;min-width:13px;height:13px;display:flex;align-items:center;justify-content:center;padding:0 2px}
+/* CU rows */
+.cu-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+/* Sold ticket pills */
+.pill.sold-tix{background:var(--or);border-color:var(--or-dark);color:#fff;font-weight:600}
+/* Ticket details/summary */
+.tix-details{border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.tix-summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-size:11px;font-weight:600;color:var(--or);text-transform:uppercase;letter-spacing:.05em;padding-bottom:0;user-select:none}
+.tix-summary::-webkit-details-marker{display:none}
+.tix-summary:hover{color:var(--or-dark)}
+.tix-counts{font-weight:400;color:var(--text2);text-transform:none;letter-spacing:0;margin-left:8px}
+.tix-count-sold{color:var(--or);font-weight:600}
+.tix-count-avail{color:var(--text3)}
+.tix-chevron{font-size:14px;color:var(--text3);transition:transform .2s}
+details[open] .tix-chevron{transform:rotate(180deg)}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.form-row.three{grid-template-columns:1fr 1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.nf-tab span{display:none}}
+@media print{.no-print,.nf-tabs,.hdr-right{display:none!important}.nf-header{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+
+<div class="nf-header">
+  <div class="nf-logo" onclick="document.getElementById('logo-upload').click()" title="Upload team logo">
+    <img id="logo-img" style="display:none">
+    <i class="ti ti-camera" style="font-size:20px;color:#555" aria-hidden="true" id="logo-plus"></i>
+  </div>
+  <input type="file" id="logo-upload" accept="image/*" style="display:none" onchange="uploadLogo(event)">
+  <div>
+    <div class="nf-title">Normandy Football</div>
+    <div class="nf-sub">Wing Night Tracker 2026 &nbsp;·&nbsp; Booster Club</div>
+  </div>
+  <div class="hdr-right no-print">
+    <div class="save-pill"><span class="save-dot" id="save-dot"></span><span id="save-txt">Saving…</span></div>
+    <button class="btn dark sm" onclick="openModal('reports-modal')"><i class="ti ti-printer" aria-hidden="true"></i> Reports</button>
+  </div>
+</div>
+
+<div class="nf-tabs no-print">
+  <button class="nf-tab active" onclick="showTab('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> <span>Dashboard</span></button>
+  <button class="nf-tab" onclick="showTab('sellers',this)"><i class="ti ti-users" aria-hidden="true"></i> <span>Sellers</span></button>
+  <button class="nf-tab" onclick="showTab('attendees',this)"><i class="ti ti-ticket" aria-hidden="true"></i> <span>Attendees</span></button>
+  <button class="nf-tab" onclick="showTab('donations',this)"><i class="ti ti-gift" aria-hidden="true"></i> <span>Donations</span></button>
+  <button class="nf-tab" onclick="showTab('settings',this)"><i class="ti ti-settings" aria-hidden="true"></i> <span>Settings</span></button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="section active">
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="don-status-grid" id="don-status-grid"></div>
+  <div class="nf-card"><div class="nf-card-hd"><div class="nf-card-title"><i class="ti ti-users" aria-hidden="true"></i>Seller overview</div></div><div id="seller-overview"></div></div>
+  <div class="nf-card"><div class="nf-card-hd"><div class="nf-card-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i>Missing donations</div></div><div id="missing-don"></div></div>
+</div>
+
+<!-- SELLERS -->
+<div id="tab-sellers" class="section">
+  <div class="sec-hd"><div class="sec-hd-title">Sellers</div><div style="display:flex;gap:6px;align-items:center"><select id="sel-sort" onchange="renderSellers()" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit"><option value="fname">First name</option><option value="lname">Last name</option><option value="ticket">Ticket #</option><option value="role">Role</option></select><button class="btn or-out xs" onclick="toggleForm('sf',this)"><i class="ti ti-plus" aria-hidden="true"></i> Add seller</button></div></div>
+  <div id="sf" class="add-form">
+    <div class="sdiv" style="margin-top:0">New seller</div>
+    <div class="form-row">
+      <div class="form-group"><label>Full name</label><input id="s-name" placeholder="Alex Johnson"></div>
+      <div class="form-group"><label>Role</label><select id="s-role"><option value="player">Player</option><option value="cheer">Cheerleader</option><option value="trainer">Trainer</option></select></div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Ticket numbers assigned</label>
+      <input id="s-tickets" placeholder="001-050" oninput="prevTix('s-tickets','s-prev')">
+      <div class="hint">Ranges (001-050), singles, or mixed</div>
+      <div class="prev-box" id="s-prev"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Cheddar Up entries <span style="font-weight:400;color:var(--text3)">(one row per QR/link purchase)</span></label>
+      <div id="s-cu-list"></div>
+      <button type="button" class="btn xs or-out" style="margin-top:6px" onclick="addCuRow('s-cu-list')"><i class="ti ti-plus" aria-hidden="true"></i> Add CU entry</button>
+    </div>
+    <div class="form-group" style="margin-bottom:10px"><label>Notes</label><textarea id="s-notes" placeholder="Notes…" style="min-height:38px"></textarea></div>
+    <div class="btn-row"><button class="btn xs" onclick="toggleForm('sf',null,true)">Cancel</button><button class="btn primary xs" onclick="addSeller()">Add seller</button></div>
+  </div>
+  <div id="sellers-list"></div>
+</div>
+
+<!-- ATTENDEES -->
+<div id="tab-attendees" class="section">
+  <div class="sec-hd"><div class="sec-hd-title">Attendees</div><div style="display:flex;gap:6px;align-items:center"><select id="att-sort" onchange="renderAttendees()" style="font-size:11px;padding:4px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit"><option value="fname">First name</option><option value="lname">Last name</option><option value="ticket">Ticket #</option><option value="paid">Amount paid</option></select><button class="btn or-out xs" onclick="toggleForm('af',this)"><i class="ti ti-plus" aria-hidden="true"></i> Add attendee</button></div></div>
+  <div id="af" class="add-form">
+    <div class="sdiv" style="margin-top:0">New attendee</div>
+    <div class="form-row">
+      <div class="form-group"><label>Full name</label><input id="a-name" placeholder="Jane Smith"></div>
+      <div class="form-group"><label>Ticket numbers</label><input id="a-tickets" placeholder="101-105, 110" oninput="prevTix('a-tickets','a-prev')"><div class="hint">Ranges or singles</div><div class="prev-box" id="a-prev"></div></div>
+    </div>
+    <div class="form-row three">
+      <div class="form-group"><label>Age</label><select id="a-age"><option value="adult">Adult</option><option value="teen">Teen</option><option value="youth">Youth</option></select></div>
+      <div class="form-group"><label>Amount paid ($)</label><input type="number" id="a-paid" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Sold by</label><select id="a-seller"><option value="">— unknown —</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Cheddar Up #</label><input id="a-cu" placeholder="CU-00123"></div>
+      <div class="form-group"><label>Notes</label><input id="a-notes" placeholder="Any notes…"></div>
+    </div>
+    <div class="btn-row"><button class="btn xs" onclick="toggleForm('af',null,true)">Cancel</button><button class="btn primary xs" onclick="addAttendee()">Add attendee</button></div>
+  </div>
+  <div class="search-row"><input id="search" placeholder="Search by name, ticket #, CU #, or seller…" oninput="renderAttendees()"><button class="btn xs" onclick="document.getElementById('search').value='';renderAttendees()">Clear</button></div>
+  <div id="att-list"></div>
+</div>
+
+<!-- DONATIONS -->
+<div id="tab-donations" class="section">
+  <div class="sec-hd">
+    <div class="sec-hd-title">Donation items</div>
+    <div style="display:flex;gap:6px">
+      <button class="btn xs" onclick="toggleForm('dcf',this)"><i class="ti ti-tag" aria-hidden="true"></i> Add category</button>
+      <button class="btn or-out xs" onclick="toggleForm('dif',this)"><i class="ti ti-plus" aria-hidden="true"></i> Add donation</button>
+    </div>
+  </div>
+  <div id="dcf" class="add-form">
+    <div class="sdiv" style="margin-top:0">New category</div>
+    <div class="form-row">
+      <div class="form-group"><label>Category name</label><input id="dc-name" placeholder="e.g. Gift Basket, Gift Card…"></div>
+      <div class="form-group"><label>Icon (emoji)</label><input id="dc-icon" placeholder="🎁" maxlength="4" style="font-size:18px;text-align:center"></div>
+    </div>
+    <div class="btn-row"><button class="btn xs" onclick="toggleForm('dcf',null,true)">Cancel</button><button class="btn primary xs" onclick="addDonCat()">Add category</button></div>
+  </div>
+  <div id="dif" class="add-form">
+    <div class="sdiv" style="margin-top:0">Log a donation item</div>
+    <div class="form-row three">
+      <div class="form-group"><label>Description</label><input id="di-desc" placeholder="e.g. Spa gift basket, $50 Visa card…"></div>
+      <div class="form-group"><label>Estimated value ($)</label><input type="number" id="di-value" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-group"><label>Quantity</label><input type="number" id="di-qty" value="1" min="1" max="100"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="di-cat"><option value="">— select —</option></select></div>
+      <div class="form-group">
+        <label>Donated by</label>
+        <select id="di-donor" onchange="toggleManualDonor('di')">
+          <option value="__manual__">Type a name below…</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="di-manual-wrap" style="margin-bottom:0">
+      <label>Donor name <span style="font-weight:400;color:var(--text3)">(if not in system)</span></label>
+      <input id="di-manual" placeholder="Donor name">
+    </div>
+    <div class="btn-row"><button class="btn xs" onclick="toggleForm('dif',null,true)">Cancel</button><button class="btn primary xs" onclick="addDonItem()">Log donation</button></div>
+  </div>
+  <div class="don-sum-row" id="don-sum-row"></div>
+  <div id="don-items-list"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="tab-settings" class="section">
+  <div class="nf-card">
+    <div class="nf-card-hd"><div class="nf-card-title"><i class="ti ti-ticket" aria-hidden="true"></i>Ticket prices</div></div>
+    <div class="form-row three">
+      <div class="form-group"><label>Adult ($)</label><input type="number" id="p-adult" value="10" min="0" oninput="saveSettings()"></div>
+      <div class="form-group"><label>Teen ($)</label><input type="number" id="p-teen" value="5" min="0" oninput="saveSettings()"></div>
+      <div class="form-group"><label>Youth ($)</label><input type="number" id="p-youth" value="0" min="0" oninput="saveSettings()"></div>
+    </div>
+  </div>
+  <div class="nf-card">
+    <div class="nf-card-hd"><div class="nf-card-title"><i class="ti ti-printer" aria-hidden="true"></i>Reports &amp; print</div></div>
+    <button class="report-btn" onclick="printReport('master')"><div class="ricon"><i class="ti ti-list-numbers" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Master ticket list</div><div class="rsub">All ticket sales sorted 001 → last</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+    <button class="report-btn" onclick="printReport('sellers')"><div class="ricon"><i class="ti ti-users" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Seller summary</div><div class="rsub">Tickets, buyers, and donation breakdown</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+    <button class="report-btn" onclick="printReport('donitems')"><div class="ricon"><i class="ti ti-gift" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Donation items report</div><div class="rsub">All logged items by category with value</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+    <button class="report-btn" onclick="printReport('missing')"><div class="ricon"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Missing donations</div><div class="rsub">Attendees &amp; sellers still missing items</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+  </div>
+  <div class="nf-card">
+    <div class="nf-card-hd"><div class="nf-card-title"><i class="ti ti-database" aria-hidden="true"></i>Backup &amp; restore</div></div>
+    <div class="backup-status"><span class="save-dot ok" id="save-dot2"></span><span id="save-txt2">Data saved</span></div>
+    <div class="warning-box"><i class="ti ti-info-circle" aria-hidden="true"></i> Data saves automatically to <strong>this browser on this device</strong>. Download a backup regularly to avoid losing data if you switch browsers or clear your history.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" onclick="downloadBackup()"><i class="ti ti-download" aria-hidden="true"></i> Download backup</button>
+      <button class="btn green" onclick="document.getElementById('restore-file').click()"><i class="ti ti-upload" aria-hidden="true"></i> Restore from backup</button>
+    </div>
+    <input type="file" id="restore-file" accept=".json" style="display:none" onchange="restoreBackup(event)">
+    <div id="backup-msg" style="margin-top:10px;font-size:12px;display:none"></div>
+  </div>
+  <div class="nf-card">
+    <div class="nf-card-hd"><div class="nf-card-title" style="color:var(--red)"><i class="ti ti-trash" aria-hidden="true"></i>Danger zone</div></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:12px">Clear all event data to start fresh.</p>
+    <button class="btn danger" onclick="clearAll()">Clear all data</button>
+  </div>
+</div>
+
+<!-- EDIT ATTENDEE MODAL -->
+<div id="edit-att-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><div class="modal-hd-title">Edit attendee</div><button class="btn sm" onclick="closeModal('edit-att-modal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="form-row"><div class="form-group"><label>Full name</label><input id="ea-name"></div><div class="form-group"><label>Ticket numbers</label><input id="ea-tickets" oninput="prevTix('ea-tickets','ea-prev')"><div class="hint">Ranges or singles</div><div class="prev-box" id="ea-prev"></div></div></div>
+    <div class="form-row three"><div class="form-group"><label>Age</label><select id="ea-age"><option value="adult">Adult</option><option value="teen">Teen</option><option value="youth">Youth</option></select></div><div class="form-group"><label>Paid ($)</label><input type="number" id="ea-paid" min="0"></div><div class="form-group"><label>Sold by</label><select id="ea-seller"><option value="">— unknown —</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Cheddar Up #</label><input id="ea-cu"></div><div class="form-group"><label>Notes</label><input id="ea-notes"></div></div>
+    <div class="btn-row"><button class="btn" onclick="closeModal('edit-att-modal')">Cancel</button><button class="btn primary" onclick="saveAttEdit()">Save changes</button></div>
+  </div>
+</div>
+
+<!-- EDIT SELLER MODAL -->
+<div id="edit-sel-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><div class="modal-hd-title">Edit seller</div><button class="btn sm" onclick="closeModal('edit-sel-modal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="form-row"><div class="form-group"><label>Full name</label><input id="es-name"></div><div class="form-group"><label>Role</label><select id="es-role"><option value="player">Player</option><option value="cheer">Cheerleader</option><option value="trainer">Trainer</option></select></div></div>
+    <div class="form-group" style="margin-bottom:10px"><label>Ticket numbers</label><input id="es-tickets" oninput="prevTix('es-tickets','es-prev')"><div class="hint">Ranges or singles</div><div class="prev-box" id="es-prev"></div></div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Cheddar Up entries <span style="font-weight:400;color:var(--text3)">(one row per QR/link purchase)</span></label>
+      <div id="es-cu-list"></div>
+      <button type="button" class="btn xs or-out" style="margin-top:6px" onclick="addCuRow('es-cu-list')"><i class="ti ti-plus" aria-hidden="true"></i> Add CU entry</button>
+    </div>
+    <div class="form-group" style="margin-bottom:10px"><label>Notes</label><textarea id="es-notes"></textarea></div>
+    <div class="btn-row"><button class="btn" onclick="closeModal('edit-sel-modal')">Cancel</button><button class="btn primary" onclick="saveSelEdit()">Save changes</button></div>
+  </div>
+</div>
+
+<!-- EDIT DONATION MODAL -->
+<div id="edit-don-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hd"><div class="modal-hd-title">Edit donation item</div><button class="btn sm" onclick="closeModal('edit-don-modal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="form-row three"><div class="form-group"><label>Description</label><input id="ed-desc"></div><div class="form-group"><label>Value ($)</label><input type="number" id="ed-value" min="0" step="0.01"></div><div class="form-group"><label>Quantity</label><input type="number" id="ed-qty" value="1" min="1" max="100"></div></div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="ed-cat"></select></div>
+      <div class="form-group"><label>Donated by</label><select id="ed-donor" onchange="toggleManualDonor('ed')"></select></div>
+    </div>
+    <div class="form-group" id="ed-manual-wrap"><label>Donor name</label><input id="ed-manual"></div>
+    <div class="btn-row"><button class="btn" onclick="closeModal('edit-don-modal')">Cancel</button><button class="btn primary" onclick="saveDonEdit()">Save changes</button></div>
+  </div>
+</div>
+
+<!-- REPORTS MODAL -->
+<div id="reports-modal" class="modal-bg">
+  <div class="modal-box" style="width:420px">
+    <div class="modal-hd"><div class="modal-hd-title">Print reports</div><button class="btn sm" onclick="closeModal('reports-modal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <button class="report-btn" onclick="printReport('master');closeModal('reports-modal')"><div class="ricon"><i class="ti ti-list-numbers" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Master ticket list</div><div class="rsub">All sales, 001 → last</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+    <button class="report-btn" onclick="printReport('sellers');closeModal('reports-modal')"><div class="ricon"><i class="ti ti-users" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Seller summary</div><div class="rsub">Tickets, buyers, donations</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+    <button class="report-btn" onclick="printReport('donitems');closeModal('reports-modal')"><div class="ricon"><i class="ti ti-gift" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Donation items</div><div class="rsub">By category with values</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+    <button class="report-btn" onclick="printReport('missing');closeModal('reports-modal')"><div class="ricon"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div><div class="rtext"><div class="rtitle">Missing donations</div><div class="rsub">Who still owes</div></div><i class="ti ti-arrow-right rarrow" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<script>
+let attendees=[],sellers=[],settings={adult:10,teen:5,youth:0};
+let donCats=[],donItems=[];
+let editAttId=null,editSelId=null,editDonId=null,logoUrl=null;
+
+const DEF_CATS=[
+  {id:'dc1',name:'Gift Basket',icon:'🎁'},
+  {id:'dc2',name:'Gift Card',icon:'💳'},
+  {id:'dc3',name:'Bottle of Alcohol',icon:'🍾'},
+  {id:'dc4',name:'Lottery Ticket',icon:'🎟️'},
+  {id:'dc5',name:'Raffle Item',icon:'🎲'},
+  {id:'dc6',name:'Other',icon:'📦'}
+];
+
+// Categories that map to the 3 "types" for missing-donations tracking
+// We track by category ID whether it counts as basket/alcohol/lottery
+// For simplicity: category name matching (case-insensitive)
+function catType(cat){
+  if(!cat)return null;
+  const n=cat.name.toLowerCase();
+  if(n.includes('basket')||n.includes('gift basket'))return'basket';
+  if(n.includes('alcohol')||n.includes('bottle')||n.includes('wine')||n.includes('beer')||n.includes('liquor'))return'alcohol';
+  if(n.includes('lottery'))return'lottery';
+  return null;
+}
+
+// Get donation summary for a person (att:ID or sel:ID)
+function personDonSummary(key){
+  const items=donItems.filter(d=>d.donorKey===key);
+  const cats={};
+  items.forEach(d=>{const c=donCats.find(x=>x.id===d.catId);const t=catType(c);if(t)cats[t]=(cats[t]||0)+1;});
+  return{items,basket:cats.basket||0,alcohol:cats.alcohol||0,lottery:cats.lottery||0};
+}
+
+function donorKey(d){return d.donorKey||'';}
+function donorLabel(d){
+  if(!d.donorKey||d.donorKey==='__manual__')return d.manual||'—';
+  if(d.donorKey.startsWith('sel:')){const s=sellers.find(x=>String(x.id)===d.donorKey.slice(4));return s?s.name+'  (seller)':'—';}
+  if(d.donorKey.startsWith('att:')){const a=attendees.find(x=>String(x.id)===d.donorKey.slice(4));return a?a.name:'—';}
+  return d.manual||'—';
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ls(key,val){if(val===undefined)return JSON.parse(localStorage.getItem(key)||'null');localStorage.setItem(key,JSON.stringify(val));}
+
+let saveTimer=null;
+function scheduleSave(){
+  const dot=document.getElementById('save-dot'),txt=document.getElementById('save-txt');
+  if(dot)dot.className='save-dot busy';if(txt)txt.textContent='Saving…';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    persistAll();
+    const now=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+    if(dot)dot.className='save-dot ok';if(txt)txt.textContent=`Saved · ${now}`;
+    const d2=document.getElementById('save-dot2'),t2=document.getElementById('save-txt2');
+    if(d2)d2.style.background='#22c55e';if(t2)t2.textContent=`Saved · ${now}`;
+  },600);
+}
+function persistAll(){ls('wn-att',attendees);ls('wn-sel',sellers);ls('wn-set',settings);ls('wn-dcats',donCats);ls('wn-ditems',donItems);if(logoUrl)ls('wn-logo',logoUrl);}
+
+function load(){
+  attendees=ls('wn-att')||[];sellers=ls('wn-sel')||[];settings=ls('wn-set')||{adult:10,teen:5,youth:0};
+  donCats=ls('wn-dcats')||[...DEF_CATS];donItems=ls('wn-ditems')||[];logoUrl=ls('wn-logo')||null;
+  ['p-adult','p-teen','p-youth'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[settings.adult,settings.teen,settings.youth][i];});
+  if(logoUrl)showLogo(logoUrl);
+  // Migrate old basket/alcohol/lottery counts into donItems
+  migrateOldDonations();
+  popSelDrops();renderAll();renderDonItems();
+  const dot=document.getElementById('save-dot'),txt=document.getElementById('save-txt');
+  if(dot)dot.className='save-dot ok';
+  const now=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+  if(txt)txt.textContent=`Saved · ${now}`;
+}
+
+function migrateOldDonations(){
+  // If attendees/sellers had old basket/alcohol/lottery integer counts, convert to donItems
+  let changed=false;
+  const catMap={basket:'dc1',alcohol:'dc3',lottery:'dc4'};
+  attendees.forEach(a=>{
+    ['basket','alcohol','lottery'].forEach(f=>{
+      const count=typeof a[f]==='boolean'?(a[f]?1:0):(parseInt(a[f])||0);
+      if(count>0){
+        const key=`att:${a.id}`;
+        for(let i=0;i<count;i++){
+          donItems.push({id:Date.now()+Math.random(),desc:f==='basket'?'Gift Basket':f==='alcohol'?'Bottle of Alcohol':'Lottery Ticket',value:0,catId:catMap[f],donorKey:key,manual:'',ts:new Date().toISOString()});
+        }
+        changed=true;
+      }
+      delete a[f];
+    });
+  });
+  sellers.forEach(s=>{
+    ['basket','alcohol','lottery'].forEach(f=>{
+      const count=typeof s[f]==='boolean'?(s[f]?1:0):(parseInt(s[f])||0);
+      if(count>0){
+        const key=`sel:${s.id}`;
+        for(let i=0;i<count;i++){
+          donItems.push({id:Date.now()+Math.random(),desc:f==='basket'?'Gift Basket':f==='alcohol'?'Bottle of Alcohol':'Lottery Ticket',value:0,catId:catMap[f],donorKey:key,manual:'',ts:new Date().toISOString()});
+        }
+        changed=true;
+      }
+      delete s[f];
+    });
+  });
+  if(changed)persistAll();
+}
+
+function saveSettings(){settings.adult=parseFloat(document.getElementById('p-adult').value)||0;settings.teen=parseFloat(document.getElementById('p-teen').value)||0;settings.youth=parseFloat(document.getElementById('p-youth').value)||0;scheduleSave();renderDashboard();}
+function uploadLogo(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{logoUrl=ev.target.result;showLogo(logoUrl);scheduleSave();};r.readAsDataURL(f);}
+function showLogo(url){const img=document.getElementById('logo-img'),plus=document.getElementById('logo-plus');img.src=url;img.style.display='block';plus.style.display='none';}
+
+function showTab(t,el){document.querySelectorAll('.nf-tab').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));el.classList.add('active');document.getElementById('tab-'+t).classList.add('active');if(t==='dashboard')renderDashboard();if(t==='attendees'){popSelDrops();renderAttendees();}if(t==='sellers')renderSellers();if(t==='donations'){popDonDrops();renderDonItems();}}
+function toggleForm(id,btn,forceClose){const f=document.getElementById(id),open=f.classList.contains('open');document.querySelectorAll('.add-form.open').forEach(x=>{if(x.id!==id)x.classList.remove('open');});if(forceClose||open)f.classList.remove('open');else{f.classList.add('open');if(id==='sf'){const cl=document.getElementById('s-cu-list');if(cl&&cl.children.length===0)addCuRow('s-cu-list');}if(id==='dif'){popDonDrops();}const fi=f.querySelector('input,select');if(fi)setTimeout(()=>fi.focus(),40);}}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function popSelDrops(){
+  const opts='<option value="">— unknown —</option>'+sellers.map(s=>`<option value="${s.id}">${esc(s.name)} (${s.role})</option>`).join('');
+  ['a-seller','ea-seller'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+}
+function popDonDrops(){
+  const catOpts='<option value="">— select category —</option>'+donCats.map(c=>`<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('');
+  ['di-cat','ed-cat'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=catOpts;});
+  const pOpts='<option value="__manual__">Type a name below…</option>'
+    +'<optgroup label="Sellers">'+sellers.map(s=>`<option value="sel:${s.id}">${esc(s.name)} (${s.role})</option>`).join('')+'</optgroup>'
+    +'<optgroup label="Attendees">'+attendees.map(a=>`<option value="att:${a.id}">${esc(a.name)}</option>`).join('')+'</optgroup>';
+  ['di-donor','ed-donor'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=pOpts;});
+  toggleManualDonor('di');toggleManualDonor('ed');
+}
+function toggleManualDonor(p){
+  const s=document.getElementById(`${p}-donor`),w=document.getElementById(`${p}-manual-wrap`);
+  if(s&&w)w.style.display=(!s.value||s.value==='__manual__')?'block':'none';
+}
+
+// CU row helpers
+function addCuRow(cid,cu='',tickets=''){
+  const wrap=document.getElementById(cid);if(!wrap)return;
+  const row=document.createElement('div');row.className='cu-row';
+  row.innerHTML=`<input placeholder="CU # e.g. CU-00456" value="${esc(cu)}" style="flex:1.2" class="cu-num"><input placeholder="Ticket(s) e.g. 021-030" value="${esc(tickets)}" style="flex:1" class="cu-tix"><button type="button" class="btn danger xs" onclick="this.parentElement.remove()" title="Remove"><i class="ti ti-x" aria-hidden="true"></i></button>`;
+  wrap.appendChild(row);
+}
+function getCuList(cid){const wrap=document.getElementById(cid);if(!wrap)return[];return Array.from(wrap.querySelectorAll('.cu-row')).map(r=>({cu:r.querySelector('.cu-num').value.trim(),tickets:r.querySelector('.cu-tix').value.trim()})).filter(e=>e.cu||e.tickets);}
+function renderCuList(cid,list){const wrap=document.getElementById(cid);if(!wrap)return;wrap.innerHTML='';(list&&list.length?list:[]).forEach(e=>addCuRow(cid,e.cu,e.tickets));}
+
+function parseTix(val){if(!val||!val.trim())return[];const parts=val.split(',').map(s=>s.trim()).filter(Boolean),t=[];for(const p of parts){const r=p.match(/^(\d+)\s*-\s*(\d+)$/);if(r){const lo=parseInt(r[1]),hi=parseInt(r[2]);if(lo>hi){alert(`Invalid range: ${p}`);return null;}if(hi-lo>1000){alert(`Too large: ${p}`);return null;}const pad=r[1].length>1&&r[1][0]==='0';for(let i=lo;i<=hi;i++)t.push(pad?String(i).padStart(r[1].length,'0'):String(i));}else if(/^\d+$/.test(p))t.push(p);else if(p){alert(`"${p}" invalid.`);return null;}}return t;}
+function prevTix(inp,prev){const val=document.getElementById(inp).value.trim(),el=document.getElementById(prev);if(!val){el.textContent='';return;}const t=[];let err=false;for(const p of val.split(',').map(s=>s.trim()).filter(Boolean)){const r=p.match(/^(\d+)\s*-\s*(\d+)$/);if(r){const lo=parseInt(r[1]),hi=parseInt(r[2]);if(lo>hi||hi-lo>1000){err=true;break;}for(let i=lo;i<=hi;i++)t.push(i);}else if(/^\d+$/.test(p))t.push(parseInt(p));else{err=true;break;}}if(err){el.innerHTML='<span style="color:#791F1F">Invalid</span>';return;}el.textContent=t.length===0?'':t.length<=10?`→ ${t.map(x=>'#'+x).join(', ')}`:`→ #${t[0]} – #${t[t.length-1]} (${t.length} tickets)`;}
+function sName(id){const s=sellers.find(x=>String(x.id)===String(id));return s?s.name:'';}
+function fmtTime(iso){try{return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});}catch(e){return '';}}
+
+function donIconsHtml(key){
+  const sum=personDonSummary(key);
+  if(!sum.items.length)return'';
+  // Show one icon per donated category (deduplicated by category)
+  const catsSeen={};
+  sum.items.forEach(d=>{catsSeen[d.catId]=(catsSeen[d.catId]||0)+1;});
+  return'<div class="don-icons">'+Object.entries(catsSeen).map(([catId,cnt])=>{const c=donCats.find(x=>x.id===catId);return`<span class="don-icon-sm">${c?c.icon:'📦'}<span class="don-icon-badge">${cnt}</span></span>`;}).join('')+'</div>';
+}
+
+// Add / edit attendees
+function addAttendee(){
+  const name=document.getElementById('a-name').value.trim();
+  const tickets=parseTix(document.getElementById('a-tickets').value)||[];if(tickets===null)return;
+  if(!name&&!tickets.length){alert('Enter name or ticket number.');return;}
+  const finalName=name||(tickets.length?'Ticket #'+tickets[0]:'Unknown');
+  attendees.push({id:Date.now(),name:finalName,tickets,age:document.getElementById('a-age').value,paid:parseFloat(document.getElementById('a-paid').value)||0,sellerId:document.getElementById('a-seller').value||null,cu:document.getElementById('a-cu').value.trim(),notes:document.getElementById('a-notes').value.trim()});
+  scheduleSave();['a-name','a-tickets','a-paid','a-cu','a-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('a-prev').textContent='';
+  renderAttendees();renderDashboard();toggleForm('af',null,true);
+}
+function openEditAtt(id){
+  const a=attendees.find(x=>x.id===id);if(!a)return;editAttId=id;popSelDrops();
+  document.getElementById('ea-name').value=a.name;document.getElementById('ea-tickets').value=a.tickets.join(', ');
+  document.getElementById('ea-age').value=a.age;document.getElementById('ea-paid').value=a.paid;
+  document.getElementById('ea-seller').value=a.sellerId||'';document.getElementById('ea-cu').value=a.cu||'';
+  document.getElementById('ea-notes').value=a.notes||'';prevTix('ea-tickets','ea-prev');openModal('edit-att-modal');
+}
+function saveAttEdit(){
+  const a=attendees.find(x=>x.id===editAttId);if(!a)return;
+  const name=document.getElementById('ea-name').value.trim();
+  const tickets=parseTix(document.getElementById('ea-tickets').value);if(tickets===null)return;
+  if(!name&&!tickets.length){alert('Enter name or ticket number.');return;}
+  a.name=name||(tickets.length?'Ticket #'+tickets[0]:'Unknown');a.tickets=tickets;
+  a.age=document.getElementById('ea-age').value;a.paid=parseFloat(document.getElementById('ea-paid').value)||0;
+  a.sellerId=document.getElementById('ea-seller').value||null;a.cu=document.getElementById('ea-cu').value.trim();
+  a.notes=document.getElementById('ea-notes').value.trim();
+  scheduleSave();closeModal('edit-att-modal');renderAttendees();renderDashboard();renderSellers();
+}
+function delAtt(id){if(!confirm('Remove attendee?'))return;attendees=attendees.filter(x=>x.id!==id);scheduleSave();renderAttendees();renderDashboard();renderSellers();}
+
+// Add / edit sellers
+function addSeller(){
+  const name=document.getElementById('s-name').value.trim();if(!name){alert('Enter name.');return;}
+  const tickets=parseTix(document.getElementById('s-tickets').value)||[];
+  const cuList=getCuList('s-cu-list');
+  sellers.push({id:Date.now(),name,role:document.getElementById('s-role').value,tickets,cuList,cu:'',notes:document.getElementById('s-notes').value.trim()});
+  scheduleSave();['s-name','s-tickets','s-notes'].forEach(id=>document.getElementById(id).value='');document.getElementById('s-prev').textContent='';document.getElementById('s-cu-list').innerHTML='';
+  renderSellers();renderDashboard();popSelDrops();toggleForm('sf',null,true);
+}
+function openEditSel(id){
+  const s=sellers.find(x=>x.id===id);if(!s)return;editSelId=id;
+  document.getElementById('es-name').value=s.name;document.getElementById('es-role').value=s.role;
+  document.getElementById('es-tickets').value=s.tickets.join(', ');document.getElementById('es-notes').value=s.notes||'';
+  const cuList=s.cuList&&s.cuList.length?s.cuList:(s.cu?[{cu:s.cu,tickets:''}]:[]);
+  renderCuList('es-cu-list',cuList);prevTix('es-tickets','es-prev');openModal('edit-sel-modal');
+}
+function saveSelEdit(){
+  const s=sellers.find(x=>x.id===editSelId);if(!s)return;
+  const name=document.getElementById('es-name').value.trim();if(!name){alert('Enter name.');return;}
+  s.name=name;s.role=document.getElementById('es-role').value;s.tickets=parseTix(document.getElementById('es-tickets').value)||[];
+  s.cuList=getCuList('es-cu-list');s.cu='';s.notes=document.getElementById('es-notes').value.trim();
+  scheduleSave();closeModal('edit-sel-modal');renderSellers();renderDashboard();popSelDrops();
+}
+function delSel(id){if(!confirm('Remove seller?'))return;sellers=sellers.filter(x=>x.id!==id);scheduleSave();renderSellers();renderDashboard();popSelDrops();}
+
+// Add / edit donation items
+function addDonItem(){
+  const desc=document.getElementById('di-desc').value.trim();if(!desc){alert('Enter description.');return;}
+  const catId=document.getElementById('di-cat').value;if(!catId){alert('Select a category.');return;}
+  const value=parseFloat(document.getElementById('di-value').value)||0;
+  const donorKey=document.getElementById('di-donor').value;
+  const manual=document.getElementById('di-manual').value.trim();
+  const qty=Math.max(1,parseInt(document.getElementById('di-qty').value)||1);
+  for(let i=0;i<qty;i++){donItems.push({id:Date.now()+i+Math.random(),desc,value,catId,donorKey,manual,ts:new Date().toISOString()});}
+  scheduleSave();
+  document.getElementById('di-desc').value='';document.getElementById('di-value').value='';document.getElementById('di-qty').value='1';
+  document.getElementById('di-cat').value='';document.getElementById('di-donor').value='__manual__';document.getElementById('di-manual').value='';
+  toggleForm('dif',null,true);renderDonItems();renderAll();
+}
+function openEditDon(id){
+  const d=donItems.find(x=>x.id===id);if(!d)return;editDonId=id;popDonDrops();
+  document.getElementById('ed-desc').value=d.desc;document.getElementById('ed-value').value=d.value;
+  document.getElementById('ed-qty').value=1;
+  document.getElementById('ed-cat').value=d.catId||'';document.getElementById('ed-donor').value=d.donorKey||'__manual__';
+  document.getElementById('ed-manual').value=d.manual||'';toggleManualDonor('ed');openModal('edit-don-modal');
+}
+function saveDonEdit(){
+  const d=donItems.find(x=>x.id===editDonId);if(!d)return;
+  d.desc=document.getElementById('ed-desc').value.trim();d.value=parseFloat(document.getElementById('ed-value').value)||0;
+  d.catId=document.getElementById('ed-cat').value;d.donorKey=document.getElementById('ed-donor').value;d.manual=document.getElementById('ed-manual').value.trim();
+  const qty=Math.max(1,parseInt(document.getElementById('ed-qty').value)||1);
+  for(let i=1;i<qty;i++){donItems.push({id:Date.now()+i+Math.random(),desc:d.desc,value:d.value,catId:d.catId,donorKey:d.donorKey,manual:d.manual,ts:d.ts});}
+  scheduleSave();closeModal('edit-don-modal');renderDonItems();renderAll();
+}
+function delDonItem(id){if(!confirm('Remove item?'))return;donItems=donItems.filter(x=>x.id!==id);scheduleSave();renderDonItems();renderAll();}
+function addDonCat(){const name=document.getElementById('dc-name').value.trim();if(!name){alert('Enter category name.');return;}const icon=document.getElementById('dc-icon').value.trim()||'📦';donCats.push({id:'dc'+Date.now(),name,icon});scheduleSave();document.getElementById('dc-name').value='';document.getElementById('dc-icon').value='';toggleForm('dcf',null,true);popDonDrops();renderDonItems();}
+function delDonCat(id){if(!confirm('Delete category? Items in it will become uncategorized.'))return;donCats=donCats.filter(c=>c.id!==id);donItems.forEach(d=>{if(d.catId===id)d.catId='';});scheduleSave();renderDonItems();}
+
+// ─── RENDER FUNCTIONS ───────────────────────────────────────────────
+
+function tixPills(tickets){if(!tickets||!tickets.length)return'<span style="font-size:12px;color:var(--text3)">No tickets</span>';if(tickets.length<=8)return tickets.map(t=>`<span class="pill">#${esc(t)}</span>`).join('');return tickets.slice(0,5).map(t=>`<span class="pill">#${esc(t)}</span>`).join('')+`<span class="pill">+${tickets.length-5} more</span>`;}
+
+function renderAttendees(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const el=document.getElementById('att-list');
+  const sortEl=document.getElementById('att-sort');
+  const sortBy=sortEl?sortEl.value:'fname';
+  const filtered=attendees.filter(a=>a.name.toLowerCase().includes(q)||a.tickets.some(t=>t.includes(q))||(a.cu&&a.cu.toLowerCase().includes(q))||(a.sellerId&&sName(a.sellerId).toLowerCase().includes(q)));
+  filtered.sort((a,b)=>{
+    if(sortBy==='lname'){const al=a.name.trim().split(' ').pop(),bl=b.name.trim().split(' ').pop();return al.localeCompare(bl)||a.name.localeCompare(b.name);}
+    if(sortBy==='ticket'){const at=parseInt(a.tickets[0])||9999,bt=parseInt(b.tickets[0])||9999;return at-bt;}
+    if(sortBy==='paid')return b.paid-a.paid;
+    return a.name.localeCompare(b.name);
+  });
+  if(!filtered.length){el.innerHTML='<div class="empty-state"><i class="ti ti-ticket" aria-hidden="true"></i><p>No attendees yet — use the Add attendee button above.</p></div>';return;}
+  el.innerHTML=filtered.map(a=>{
+    const sn=a.sellerId?sName(a.sellerId):'';
+    const icons=donIconsHtml(`att:${a.id}`);
+    return`<div class="person-card"><div class="pc-head"><div><div class="pc-name">${esc(a.name)}</div><div class="pc-meta"><span class="badge ${a.age}">${a.age}</span>${sn?`<span style="color:var(--text2)">Sold by <b style="color:var(--text)">${esc(sn)}</b></span>`:'<span>No seller linked</span>'}${a.cu?`<span class="badge cu">CU: ${esc(a.cu)}</span>`:''}</div></div><div class="act"><button class="btn or-out sm" onclick="openEditAtt(${a.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button><button class="btn danger sm" onclick="delAtt(${a.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div><div class="pc-body"><div class="pc-row"><div><div class="pf-lbl">Tickets</div><div class="pills">${tixPills(a.tickets)}</div></div><div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div class="pf-lbl">Amount paid</div><div class="pf-val money">$${a.paid.toFixed(2)}</div></div>${icons}</div></div>${a.notes?`<div class="notes-box">📝 ${esc(a.notes)}</div>`:''}</div></div>`;
+  }).join('');
+}
+
+function renderSellers(){
+  const el=document.getElementById('sellers-list');
+  if(!sellers.length){el.innerHTML='<div class="empty-state"><i class="ti ti-users" aria-hidden="true"></i><p>No sellers yet — add one above.</p></div>';return;}
+  const selSortEl=document.getElementById('sel-sort');
+  const selSortBy=selSortEl?selSortEl.value:'fname';
+  const sortedSellers=[...sellers].sort((a,b)=>{
+    if(selSortBy==='lname'){const al=a.name.trim().split(' ').pop(),bl=b.name.trim().split(' ').pop();return al.localeCompare(bl)||a.name.localeCompare(b.name);}
+    if(selSortBy==='ticket'){const at=parseInt(a.tickets[0])||9999,bt=parseInt(b.tickets[0])||9999;return at-bt;}
+    if(selSortBy==='role')return a.role.localeCompare(b.role)||a.name.localeCompare(b.name);
+    return a.name.localeCompare(b.name);
+  });
+  el.innerHTML=sortedSellers.map(s=>{
+    const sa=attendees.filter(a=>String(a.sellerId)===String(s.id));
+    const sold=sa.reduce((n,a)=>n+a.tickets.length,0),money=sa.reduce((n,a)=>n+a.paid,0);
+    const unm=s.tickets.filter(t=>!attendees.some(a=>a.tickets.includes(t)));
+    const cus=s.cuList&&s.cuList.length?s.cuList:(s.cu?[{cu:s.cu,tickets:''}]:[]);
+    const selIcons=donIconsHtml(`sel:${s.id}`);
+    return`<div class="seller-card"><div class="pc-head"><div style="flex:1"><div class="pc-name">${esc(s.name)} <span class="badge ${s.role}" style="vertical-align:middle;margin-left:6px">${s.role}</span>${cus.map(c=>c.cu?`<span class="badge cu" style="margin-left:4px">CU: ${esc(c.cu)}${c.tickets?' · #'+esc(c.tickets):''}</span>`:'').join('')}</div><div class="pc-meta" style="color:var(--text2);margin-top:2px">${s.tickets.length} assigned · ${sold} sold · $${money.toFixed(2)}</div></div><div style="display:flex;align-items:center;gap:8px">${selIcons}<div class="act"><button class="btn or-out sm" style="background:transparent" onclick="openEditSel(${s.id})"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button><button class="btn danger sm" onclick="delSel(${s.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div></div><div class="sc-body">${s.notes?`<div class="notes-box">📝 ${esc(s.notes)}</div>`:''}<div class="sdiv" style="margin-top:0">Assigned tickets <span style="font-weight:400;color:var(--text3);text-transform:none;letter-spacing:0;font-size:10px">(green = matched to buyer)</span></div><div class="pills" style="margin-bottom:${unm.length?'4':'10'}px">${s.tickets.length?s.tickets.map(t=>{const c=attendees.some(a=>a.tickets.includes(t));return`<span class="pill${c?' matched':''}">#${esc(t)}</span>`;}).join(''):'<span style="color:var(--text3);font-size:12px">No tickets assigned</span>'}</div>${unm.length?`<div style="font-size:10px;color:var(--red);margin-bottom:8px">${unm.length} unmatched</div>`:''} ${sa.length?`<div style="border-top:1px solid var(--border);padding-top:10px"><div class="sdiv" style="margin-top:0">Buyers</div>${sa.map(a=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);flex-wrap:wrap"><div style="flex:1;min-width:100px"><div style="font-weight:600;font-size:13px">${esc(a.name)}</div><div style="font-size:10px;color:var(--text2)">${a.tickets.map(t=>'#'+t).join(', ')||'—'}${a.cu?` · CU: ${esc(a.cu)}`:''}</div></div><span class="badge ${a.age}">${a.age}</span>${donIconsHtml(`att:${a.id}`)}<span style="color:var(--green);font-weight:600;font-size:13px">$${a.paid.toFixed(2)}</span></div>`).join('')}</div>`:''}
+    </div></div>`;
+  }).join('');
+}
+
+function renderDashboard(){
+  const adults=attendees.filter(a=>a.age==='adult').length,teens=attendees.filter(a=>a.age==='teen').length,youth=attendees.filter(a=>a.age==='youth').length;
+  const money=attendees.reduce((s,a)=>s+a.paid,0),totalTix=attendees.reduce((s,a)=>s+a.tickets.length,0);
+  const donVal=donItems.reduce((s,d)=>s+d.value,0);
+  // Count people with all 3 types covered
+  const allDoneCount=attendees.filter(a=>{const sm=personDonSummary(`att:${a.id}`);return sm.basket>0&&sm.alcohol>0&&sm.lottery>0;}).length;
+  document.getElementById('kpi-grid').innerHTML=`<div class="kpi"><div class="kpi-label">Total collected</div><div class="kpi-val money">$${money.toFixed(2)}</div></div><div class="kpi"><div class="kpi-label">Adults</div><div class="kpi-val">${adults}</div></div><div class="kpi"><div class="kpi-label">Teens</div><div class="kpi-val">${teens}</div></div><div class="kpi"><div class="kpi-label">Youth</div><div class="kpi-val">${youth}</div></div><div class="kpi"><div class="kpi-label">Tickets sold</div><div class="kpi-val">${totalTix}</div></div><div class="kpi"><div class="kpi-label">All 3 donations in</div><div class="kpi-val">${allDoneCount}<span style="font-size:14px;color:var(--text2)"> / ${attendees.length}</span></div></div><div class="kpi"><div class="kpi-label">Donation items value</div><div class="kpi-val money">$${donVal.toFixed(2)}</div></div>`;
+  // Totals by type across everyone
+  const tb=donItems.filter(d=>{const c=donCats.find(x=>x.id===d.catId);return catType(c)==='basket';}).length;
+  const tal=donItems.filter(d=>{const c=donCats.find(x=>x.id===d.catId);return catType(c)==='alcohol';}).length;
+  const tlo=donItems.filter(d=>{const c=donCats.find(x=>x.id===d.catId);return catType(c)==='lottery';}).length;
+  document.getElementById('don-status-grid').innerHTML=`<div class="don-status-card"><div class="icon">🎁</div><div class="count">${tb}</div><div class="lbl">Gift baskets</div></div><div class="don-status-card"><div class="icon">🍾</div><div class="count">${tal}</div><div class="lbl">Alcohol</div></div><div class="don-status-card"><div class="icon">🎟️</div><div class="count">${tlo}</div><div class="lbl">Lottery tickets</div></div>`;
+  if(!sellers.length){document.getElementById('seller-overview').innerHTML='<div class="empty-state"><i class="ti ti-users" aria-hidden="true"></i><p>No sellers added yet</p></div>';}
+  else{document.getElementById('seller-overview').innerHTML=`<div style="overflow-x:auto"><table class="nf-table"><thead><tr><th>Seller</th><th>Role</th><th style="text-align:center">Own donations</th><th style="text-align:right">Sold</th><th style="text-align:right">$ in</th></tr></thead><tbody>${sellers.map(s=>{const sa=attendees.filter(a=>String(a.sellerId)===String(s.id));const sold=sa.reduce((n,a)=>n+a.tickets.length,0),m=sa.reduce((n,a)=>n+a.paid,0);const ssm=personDonSummary(`sel:${s.id}`);const od=ssm.basket>0&&ssm.alcohol>0&&ssm.lottery>0;return`<tr><td style="font-weight:600">${esc(s.name)}</td><td><span class="badge ${s.role}">${s.role}</span></td><td style="text-align:center">${od?'<span style="color:#27500A;font-weight:600">All in</span>':ssm.items.length?donIconsHtml(`sel:${s.id}`):'<span style="color:var(--text3)">—</span>'}</td><td style="text-align:right">${sold}/${s.tickets.length}</td><td style="text-align:right;color:var(--green);font-weight:600">$${m.toFixed(2)}</td></tr>`;}).join('')}</tbody></table></div>`;}
+  // Missing donations — attendees missing basket, alcohol, or lottery
+  const inc=attendees.filter(a=>{const sm=personDonSummary(`att:${a.id}`);return!(sm.basket>0)||!(sm.alcohol>0)||!(sm.lottery>0);});
+  let _mhtml='';if(attendees.length===0){_mhtml='<div class="empty-state" style="padding:1rem"><i class="ti ti-ticket" aria-hidden="true"></i><p>No attendees added yet</p></div>';}else if(inc.length===0){_mhtml='<div class="empty-state" style="padding:1rem"><i class="ti ti-circle-check" style="color:#27500A" aria-hidden="true"></i><p style="color:#27500A;font-weight:600">All attendees have turned in all 3 donations!</p></div>';}else{_mhtml=`<div style="overflow-x:auto"><table class="nf-table"><thead><tr><th>Name</th><th>Tickets</th><th style="text-align:center">🎁 Basket</th><th style="text-align:center">🍾 Alcohol</th><th style="text-align:center">🎟️ Lottery</th></tr></thead><tbody>${inc.map(a=>{const sm=personDonSummary(`att:${a.id}`);return`<tr><td style="font-weight:600">${esc(a.name)}</td><td style="color:var(--text2);font-size:11px">${a.tickets.slice(0,4).map(t=>'#'+t).join(', ')||'—'}${a.tickets.length>4?'…':''}</td><td style="text-align:center">${sm.basket?`<span style="color:var(--green);font-weight:600">${sm.basket}</span>`:'<span style="color:var(--red);font-weight:600">—</span>'}</td><td style="text-align:center">${sm.alcohol?`<span style="color:var(--green);font-weight:600">${sm.alcohol}</span>`:'<span style="color:var(--red);font-weight:600">—</span>'}</td><td style="text-align:center">${sm.lottery?`<span style="color:var(--green);font-weight:600">${sm.lottery}</span>`:'<span style="color:var(--red);font-weight:600">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>`;}document.getElementById('missing-don').innerHTML=_mhtml;
+}
+
+function renderDonItems(){
+  popDonDrops();
+  const totalVal=donItems.reduce((s,d)=>s+d.value,0);
+  document.getElementById('don-sum-row').innerHTML=`<div class="don-sum-card"><div class="lbl">Total items</div><div class="val">${donItems.length}</div></div><div class="don-sum-card"><div class="lbl">Total value</div><div class="val" style="color:var(--green)">$${totalVal.toFixed(2)}</div></div><div class="don-sum-card"><div class="lbl">Categories</div><div class="val">${donCats.length}</div></div>`;
+  const el=document.getElementById('don-items-list');
+  if(!donCats.length){el.innerHTML='<div class="empty-state"><i class="ti ti-tag" aria-hidden="true"></i><p>No categories yet — add one above.</p></div>';return;}
+  el.innerHTML=donCats.map(cat=>{
+    const items=donItems.filter(d=>d.catId===cat.id);
+    const catVal=items.reduce((s,d)=>s+d.value,0);
+    return`<div class="don-cat-block"><div class="don-cat-hd"><div class="don-cat-hd-left"><span style="font-size:18px">${cat.icon}</span>${esc(cat.name)}<span style="font-size:11px;color:#888;font-weight:400">${items.length} item${items.length!==1?'s':''}</span></div><div style="display:flex;align-items:center;gap:10px"><span class="don-cat-val">$${catVal.toFixed(2)}</span><button class="btn danger xs" onclick="delDonCat('${cat.id}')"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div>${items.length?items.map(d=>`<div class="don-item-row"><div class="don-item-desc">${esc(d.desc)}</div><div class="don-item-donor"><i class="ti ti-user" style="font-size:11px;margin-right:3px" aria-hidden="true"></i>${esc(donorLabel(d))}</div><div class="don-item-time">${fmtTime(d.ts)}</div><div class="don-item-val">$${d.value.toFixed(2)}</div><div class="act"><button class="btn or-out xs" onclick="openEditDon(${d.id})"><i class="ti ti-edit" aria-hidden="true"></i></button><button class="btn danger xs" onclick="delDonItem(${d.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div>`).join(''):`<div class="don-cat-empty">No items in this category yet.</div>`}</div>`;
+  }).join('');
+  const uncat=donItems.filter(d=>!d.catId||!donCats.find(c=>c.id===d.catId));
+  if(uncat.length)el.innerHTML+=`<div class="don-cat-block"><div class="don-cat-hd"><div class="don-cat-hd-left">📦 Uncategorized</div></div>${uncat.map(d=>`<div class="don-item-row"><div class="don-item-desc">${esc(d.desc)}</div><div class="don-item-donor">${esc(donorLabel(d))}</div><div class="don-item-val">$${d.value.toFixed(2)}</div><div class="act"><button class="btn or-out xs" onclick="openEditDon(${d.id})"><i class="ti ti-edit" aria-hidden="true"></i></button><button class="btn danger xs" onclick="delDonItem(${d.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></div></div>`).join('')}</div>`;
+}
+
+function renderAll(){renderDashboard();renderAttendees();renderSellers();}
+
+// ─── PRINT REPORTS ────────────────────────────────────────────────
+function printReport(type){
+  const logoHtml=logoUrl?`<img src="${logoUrl}" style="height:52px;object-fit:contain;margin-right:14px">`:'';
+  const hdr=`<div style="display:flex;align-items:center;background:#1a1a1a;color:#fff;padding:16px 22px;border-radius:10px;margin-bottom:22px;border-left:6px solid #E8590C">${logoHtml}<div><div style="font-size:22px;font-weight:700">Normandy Football</div><div style="font-size:12px;color:#888;margin-top:2px">Wing Night Tracker 2026 · Booster Club · ${new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div></div></div>`;
+  const orbar='border-bottom:3px solid #E8590C;padding-bottom:6px;margin-bottom:14px';
+  let body='';
+  if(type==='master'){
+    const tmap={};attendees.forEach(a=>{a.tickets.forEach(t=>{const sm=personDonSummary(`att:${a.id}`);tmap[t]={name:a.name,age:a.age,paid:a.paid,seller:a.sellerId?sName(a.sellerId):'—',cu:a.cu||'',basket:sm.basket,alcohol:sm.alcohol,lottery:sm.lottery};});});
+    const nums=Object.keys(tmap).sort((a,b)=>parseInt(a)-parseInt(b));
+    body=`<h2 style="font-size:17px;font-weight:700;${orbar}">Master ticket list</h2><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#E8590C;color:#fff"><th style="padding:7px 10px;text-align:left">Ticket #</th><th style="padding:7px 10px;text-align:left">Name</th><th style="padding:7px 10px;text-align:left">Type</th><th style="padding:7px 10px;text-align:left">Seller</th><th style="padding:7px 10px;text-align:left">CU #</th><th style="padding:7px 10px;text-align:center">🎁</th><th style="padding:7px 10px;text-align:center">🍾</th><th style="padding:7px 10px;text-align:center">🎟️</th><th style="padding:7px 10px;text-align:right">Paid</th></tr></thead><tbody>${nums.map((t,i)=>{const d=tmap[t];return`<tr style="background:${i%2?'#fafafa':'#fff'};border-bottom:1px solid #eee"><td style="padding:6px 10px;font-weight:700;color:#E8590C">#${esc(t)}</td><td style="padding:6px 10px;font-weight:600">${esc(d.name)}</td><td style="padding:6px 10px">${d.age}</td><td style="padding:6px 10px;color:#666">${esc(d.seller)}</td><td style="padding:6px 10px;color:#0C447C">${esc(d.cu)||'—'}</td><td style="padding:6px 10px;text-align:center">${d.basket?`<b style="color:#E8590C">${d.basket}</b>`:'—'}</td><td style="padding:6px 10px;text-align:center">${d.alcohol?`<b style="color:#E8590C">${d.alcohol}</b>`:'—'}</td><td style="padding:6px 10px;text-align:center">${d.lottery?`<b style="color:#E8590C">${d.lottery}</b>`:'—'}</td><td style="padding:6px 10px;text-align:right;color:#0F6E56;font-weight:600">$${d.paid.toFixed(2)}</td></tr>`;}).join('')}</tbody></table><div style="margin-top:12px;font-size:11px;color:#666">${nums.length} tickets · Total: $${attendees.reduce((s,a)=>s+a.paid,0).toFixed(2)}</div>`;
+  } else if(type==='sellers'){
+    body=`<h2 style="font-size:17px;font-weight:700;${orbar}">Seller summary</h2>`+sellers.map(s=>{const sa=attendees.filter(a=>String(a.sellerId)===String(s.id));const sold=sa.reduce((n,a)=>n+a.tickets.length,0),m=sa.reduce((n,a)=>n+a.paid,0);const scus=s.cuList&&s.cuList.length?s.cuList:(s.cu?[{cu:s.cu,tickets:''}]:[]);const ssm=personDonSummary(`sel:${s.id}`);return`<div style="margin-bottom:18px;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden"><div style="background:#FFF0E8;border-left:4px solid #E8590C;border-bottom:1px solid #ffd0b0;padding:10px 14px"><div style="font-weight:700;font-size:14px;color:#1a1a1a">${esc(s.name)} — ${s.role}</div><div style="color:#666;font-size:12px">${sold}/${s.tickets.length} tickets · $${m.toFixed(2)} · Own donations: 🎁×${ssm.basket} 🍾×${ssm.alcohol} 🎟️×${ssm.lottery}</div>${scus.length?`<div style="color:#555;font-size:11px;margin-top:3px">CU entries: ${scus.map(c=>`${c.cu}${c.tickets?' ('+c.tickets+')':''}`).join(', ')}</div>`:''} ${s.notes?`<div style="color:#555;font-size:11px;margin-top:3px">Note: ${esc(s.notes)}</div>`:''}</div><div style="padding:10px 14px"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#f0f0f0"><th style="padding:5px 8px;text-align:left;color:#444">Buyer</th><th style="padding:5px 8px;text-align:left">Tickets</th><th style="padding:5px 8px;text-align:left">CU #</th><th style="padding:5px 8px;text-align:right">Paid</th></tr></thead><tbody>${sa.map(a=>`<tr style="border-bottom:1px solid #f0f0f0"><td style="padding:5px 8px;font-weight:500">${esc(a.name)}</td><td style="padding:5px 8px;color:#666">${a.tickets.map(t=>'#'+t).join(', ')||'—'}</td><td style="padding:5px 8px;color:#0C447C">${esc(a.cu)||'—'}</td><td style="padding:5px 8px;text-align:right;color:#0F6E56;font-weight:600">$${a.paid.toFixed(2)}</td></tr>`).join('')}</tbody></table></div></div>`;}).join('');
+  } else if(type==='donitems'){
+    const tv=donItems.reduce((s,d)=>s+d.value,0);
+    body=`<h2 style="font-size:17px;font-weight:700;${orbar}">Donation items report</h2><p style="font-size:12px;color:#666;margin-bottom:14px">${donItems.length} items · Total value: <b>$${tv.toFixed(2)}</b></p>`+donCats.map(cat=>{const items=donItems.filter(d=>d.catId===cat.id);if(!items.length)return'';const cv=items.reduce((s,d)=>s+d.value,0);return`<div style="margin-bottom:18px"><div style="background:#FFF0E8;border:1px solid #ffd0b0;border-bottom:none;border-radius:6px 6px 0 0;padding:8px 14px;display:flex;justify-content:space-between"><span style="font-weight:600;color:#B8420A">${cat.icon} ${esc(cat.name)}</span><span style="color:#F5A623;font-weight:600">$${cv.toFixed(2)}</span></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#f5f5f5"><th style="padding:6px 10px;text-align:left">Description</th><th style="padding:6px 10px;text-align:left">Donated by</th><th style="padding:6px 10px;text-align:left">Time</th><th style="padding:6px 10px;text-align:right">Value</th></tr></thead><tbody>${items.map((d,i)=>`<tr style="background:${i%2?'#fafafa':'#fff'};border-bottom:1px solid #eee"><td style="padding:6px 10px;font-weight:500">${esc(d.desc)}</td><td style="padding:6px 10px">${esc(donorLabel(d))}</td><td style="padding:6px 10px;color:#888">${fmtTime(d.ts)}</td><td style="padding:6px 10px;text-align:right;color:#0F6E56;font-weight:600">$${d.value.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>`;}).join('');
+  } else if(type==='missing'){
+    const miss=attendees.filter(a=>{const sm=personDonSummary(`att:${a.id}`);return!(sm.basket>0)||!(sm.alcohol>0)||!(sm.lottery>0);});
+    body=`<h2 style="font-size:17px;font-weight:700;${orbar}">Missing donations</h2>${miss.length?`<p style="font-size:12px;color:#666;margin-bottom:12px">${miss.length} attendee(s) missing at least one donation type.</p><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr style="background:#E8590C;color:#fff"><th style="padding:7px 10px;text-align:left">Name</th><th style="padding:7px 10px;text-align:left">Tickets</th><th style="padding:7px 10px;text-align:left">Seller</th><th style="padding:7px 10px;text-align:center">🎁</th><th style="padding:7px 10px;text-align:center">🍾</th><th style="padding:7px 10px;text-align:center">🎟️</th></tr></thead><tbody>${miss.map((a,i)=>{const sm=personDonSummary(`att:${a.id}`);return`<tr style="background:${i%2?'#fff8f5':'#fff'};border-bottom:1px solid #eee"><td style="padding:6px 10px;font-weight:600">${esc(a.name)}</td><td style="padding:6px 10px;color:#666">${a.tickets.slice(0,4).map(t=>'#'+t).join(', ')||'—'}</td><td style="padding:6px 10px;color:#666">${a.sellerId?esc(sName(a.sellerId)):'—'}</td><td style="padding:6px 10px;text-align:center">${sm.basket?`<b style="color:#0F6E56">${sm.basket}</b>`:'<b style="color:#A32D2D">✗</b>'}</td><td style="padding:6px 10px;text-align:center">${sm.alcohol?`<b style="color:#0F6E56">${sm.alcohol}</b>`:'<b style="color:#A32D2D">✗</b>'}</td><td style="padding:6px 10px;text-align:center">${sm.lottery?`<b style="color:#0F6E56">${sm.lottery}</b>`:'<b style="color:#A32D2D">✗</b>'}</td></tr>`;}).join('')}</tbody></table>`:'<p style="color:#0F6E56;font-weight:700;font-size:14px">All attendees have turned in all 3 donations!</p>'}`;
+  }
+  const win=window.open('','_blank','width=960,height=720');
+  win.document.write(`<!DOCTYPE html><html><head><title>Normandy Football — Wing Night 2026</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;padding:28px;color:#111;background:#fff}@media print{body{padding:14px}}</style></head><body>${hdr}${body}<div style="margin-top:28px;text-align:center"><button onclick="window.print()" style="background:#E8590C;color:#fff;border:none;padding:11px 32px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:700">Print / Save as PDF</button></div></body></html>`);
+  win.document.close();
+}
+
+function downloadBackup(){
+  const data={version:2,exported:new Date().toISOString(),data:{att:attendees,sel:sellers,set:settings,dcats:donCats,ditems:donItems}};
+  if(logoUrl)data.data.logo=logoUrl;
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`wing-night-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showBackupMsg('Backup downloaded! Save it somewhere safe.','#EAF3DE','#27500A');
+}
+function restoreBackup(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);if(!data.data)throw new Error('Invalid backup file.');
+      const d=data.data;
+      if(d.att)attendees=d.att;if(d.sel)sellers=d.sel;if(d.set)settings=d.set;
+      if(d.dcats)donCats=d.dcats;if(d.ditems)donItems=d.ditems;
+      if(d.logo){logoUrl=d.logo;showLogo(logoUrl);}
+      migrateOldDonations();persistAll();popSelDrops();renderAll();renderDonItems();
+      showBackupMsg('Data restored successfully!','#EAF3DE','#27500A');
+    }catch(err){showBackupMsg('Could not restore: '+err.message,'#FCEBEB','#791F1F');}
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+function showBackupMsg(msg,bg,color){const el=document.getElementById('backup-msg');if(!el)return;el.textContent=msg;el.style.display='block';el.style.background=bg;el.style.color=color;el.style.padding='8px 12px';el.style.borderRadius='8px';el.style.border=`1px solid ${color}44`;setTimeout(()=>el.style.display='none',4000);}
+function clearAll(){if(!confirm('Clear ALL event data? This cannot be undone.'))return;attendees=[];sellers=[];donItems=[];persistAll();popSelDrops();renderAll();renderDonItems();}
+
+window.addEventListener('beforeunload',()=>persistAll());
+load();
+</script>
+</body>
+</html>
